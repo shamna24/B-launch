@@ -1,173 +1,18 @@
-import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// ==========================================
-// 1. Three.js Anti-Gravity Background (Home Only)
-// ==========================================
-const initThreeBackground = () => {
-    const canvas = document.querySelector('#bg-canvas');
-    if (!canvas) return; // Only run on pages with this canvas
-
-    const scene = new THREE.Scene();
-
-    // Camera
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.z = 30;
-
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({
-        canvas: canvas,
-        alpha: true, // Transparent background to let CSS gradient show
-        antialias: true
-    });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // Objects Group
-    const objectsGroup = new THREE.Group();
-    scene.add(objectsGroup);
-
-    // 1.1 Wireframe Globe
-    const globeGeometry = new THREE.IcosahedronGeometry(10, 2);
-    const globeMaterial = new THREE.MeshBasicMaterial({
-        color: 0x00BFFF, // Blue
-        wireframe: true,
-        transparent: true,
-        opacity: 0.15
-    });
-    const globe = new THREE.Mesh(globeGeometry, globeMaterial);
-    objectsGroup.add(globe);
-
-    // 1.2 Floating Particles
-    const particlesGeometry = new THREE.BufferGeometry();
-    const particlesCount = 700;
-    const posArray = new Float32Array(particlesCount * 3);
-
-    for (let i = 0; i < particlesCount * 3; i++) {
-        // Spread particles
-        posArray[i] = (Math.random() - 0.5) * 100;
-    }
-
-    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-    const particlesMaterial = new THREE.PointsMaterial({
-        size: 0.15,
-        color: 0xFFD700, // Gold
-        transparent: true,
-        opacity: 0.6,
-        blending: THREE.AdditiveBlending
-    });
-    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-    scene.add(particlesMesh);
-
-    // 1.3 Floating Abstract Business Shapes (Futuristic Icons)
-    const shapes = [];
-    const shapeGeometries = [
-        new THREE.TetrahedronGeometry(1.5), // Pyramid/Growth
-        new THREE.BoxGeometry(1.5, 2, 0.2), // Document/Tablet
-        new THREE.TorusGeometry(1, 0.3, 16, 50), // Unity/Ring
-        new THREE.OctahedronGeometry(1.5) // Diamond/Premium
-    ];
-
-    const shapeMaterial = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        metalness: 0.8,
-        roughness: 0.2,
-        emissive: 0x1a237e,
-        emissiveIntensity: 0.2,
-        transparent: true,
-        opacity: 0.8
-    });
-
-    const light = new THREE.PointLight(0xFFD700, 1, 100);
-    light.position.set(10, 10, 10);
-    scene.add(light);
-
-    // Ambient light
-    const ambientLight = new THREE.AmbientLight(0x404040, 2); // Soft white light
-    scene.add(ambientLight);
-
-    // Create 5 floating shapes
-    for (let i = 0; i < 5; i++) {
-        const geom = shapeGeometries[i % shapeGeometries.length];
-        const mesh = new THREE.Mesh(geom, shapeMaterial);
-
-        // Random position around the globe
-        const angle = (i / 5) * Math.PI * 2;
-        const radius = 15 + Math.random() * 5;
-        mesh.position.set(
-            Math.cos(angle) * radius,
-            (Math.random() - 0.5) * 10,
-            Math.sin(angle) * radius
-        );
-
-        // Store initial position for floating animation
-        mesh.userData = {
-            initialY: mesh.position.y,
-            speed: 0.5 + Math.random() * 0.5,
-            offset: Math.random() * Math.PI * 2,
-            rotSpeed: (Math.random() - 0.5) * 0.02
-        };
-
-        objectsGroup.add(mesh);
-        shapes.push(mesh);
-    }
-
-    // Animation Loop
-    const clock = new THREE.Clock();
-
-    const tick = () => {
-        const elapsedTime = clock.getElapsedTime();
-
-        // Rotate globe slowly
-        globe.rotation.y = elapsedTime * 0.05;
-
-        // Rotate particles slowly
-        particlesMesh.rotation.y = -elapsedTime * 0.02;
-        particlesMesh.rotation.x = elapsedTime * 0.01;
-
-        // Animate Shapes (Anti-Gravity Float)
-        shapes.forEach(shape => {
-            const { initialY, speed, offset, rotSpeed } = shape.userData;
-            // Float up and down
-            shape.position.y = initialY + Math.sin(elapsedTime * speed + offset) * 1.5;
-            // Rotate shape
-            shape.rotation.x += rotSpeed;
-            shape.rotation.y += rotSpeed;
-        });
-
-        // Mouse Parallax effect (Ease towards mouse)
-        // camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;
-        // camera.position.y += (-mouseY * 0.5 - camera.position.y) * 0.05;
-
-        renderer.render(scene, camera);
-        window.requestAnimationFrame(tick);
-    };
-
-    tick();
-
-    // Resize Handler
-    window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-};
-
-// ==========================================
-// 2. DOM Animations & Interactivity
-// ==========================================
-
 const initDOMAnimations = () => {
-    // 2.1 Navbar Scroll Effect
+    // 1. Navbar Scroll Effect
     const navbar = document.querySelector('.navbar');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
+            navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
+            navbar.style.padding = '0.5rem 0';
         } else {
-            navbar.classList.remove('scrolled');
+            navbar.style.boxShadow = '0 2px 15px rgba(0,0,0,0.05)';
+            navbar.style.padding = '1rem 0';
         }
     });
 
@@ -177,18 +22,22 @@ const initDOMAnimations = () => {
 
     if (menuToggle && navLinks) {
         menuToggle.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-        });
-
-        // Close menu when clicking a link
-        navLinks.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-            });
+            // Simplified mobile menu toggle for now
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            if(navLinks.style.display === 'flex') {
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '100%';
+                navLinks.style.left = '0';
+                navLinks.style.width = '100%';
+                navLinks.style.background = '#fff';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.padding = '1rem';
+                navLinks.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)';
+            }
         });
     }
 
-    // 2.2 Stats Counter Animation (Intersection Observer)
+    // 2. Stats Counter Animation (Intersection Observer)
     const stats = document.querySelectorAll('.stat-number');
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -204,7 +53,7 @@ const initDOMAnimations = () => {
 
     function animateCounter(el, target) {
         let current = 0;
-        const increment = target / 50; // Speed
+        const increment = target / 50; 
         const timer = setInterval(() => {
             current += increment;
             if (current >= target) {
@@ -216,49 +65,107 @@ const initDOMAnimations = () => {
         }, 30);
     }
 
-    // 2.3 Populate Service Cards and Animate
-    const servicesContainer = document.querySelector('.services-arc-container');
+    // 3. Populate Service Cards (Avyanco Tabs Style)
+    const servicesContainer = document.getElementById('services-container');
     const services = [
-        { title: "Business Formation", icon: "🏢" },
-        { title: "Legal Structuring", icon: "⚖️" },
-        { title: "Banking Solutions", icon: "🏦" },
-        { title: "Growth Strategy", icon: "📈" },
-        { title: "Visa Services", icon: "🛂" }
+        { title: "Business Formation", icon: "🏢", desc: "Mainland, Free Zone, and Offshore company registration." },
+        { title: "Legal Structuring", icon: "⚖️", desc: "Drafting MOAs, partner agreements, and legal compliance." },
+        { title: "Banking Solutions", icon: "🏦", desc: "Hassle-free corporate bank account opening assistance." },
+        { title: "Growth Strategy", icon: "📈", desc: "Market research, feasibility studies, and business planning." },
+        { title: "Visa Services", icon: "🛂", desc: "Investor, partner, and employment visa processing." },
+        { title: "PRO Services", icon: "📝", desc: "Document clearing, approvals, and government relations." }
     ];
 
     if (servicesContainer) {
-        servicesContainer.innerHTML = ''; // Clear loading
-        services.forEach((service, index) => {
-            const card = document.createElement('div');
-            card.classList.add('service-card');
-            card.innerHTML = `
-                <div style="font-size: 3rem; margin-bottom: 1rem;">${service.icon}</div>
-                <h3 style="margin-bottom: 0.5rem;">${service.title}</h3>
-                <p>Comprehensive solutions.</p>
-            `;
-            // Initial style for animation
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(50px)';
-            servicesContainer.appendChild(card);
+        servicesContainer.innerHTML = `
+            <div class="tabs-list" style="flex: 1; display: flex; flex-direction: column; gap: 10px; width: 100%;"></div>
+            <div class="tabs-content" style="flex: 2; background: white; padding: 4rem; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid #eee; position: relative; width: 100%; overflow: hidden;"></div>
+        `;
+        
+        const tabsList = servicesContainer.querySelector('.tabs-list');
+        const tabsContent = servicesContainer.querySelector('.tabs-content');
 
-            // Staggered Animation with GSAP
-            gsap.to(card, {
-                opacity: 1,
-                y: 0,
-                duration: 0.8,
-                delay: 0.2 + (index * 0.2),
-                ease: "back.out(1.7)",
-                scrollTrigger: {
-                    trigger: servicesContainer,
-                    start: "top 80%"
-                }
+        services.forEach((service, index) => {
+            // Create Tab Button
+            const tabBtn = document.createElement('div');
+            tabBtn.classList.add('tab-btn');
+            tabBtn.style.padding = '1.5rem 2rem';
+            tabBtn.style.background = 'white';
+            tabBtn.style.border = '1px solid #eee';
+            tabBtn.style.borderRadius = '8px';
+            tabBtn.style.cursor = 'pointer';
+            tabBtn.style.fontWeight = '600';
+            tabBtn.style.color = '#0f2b48';
+            tabBtn.style.transition = 'all 0.3s ease';
+            tabBtn.style.display = 'flex';
+            tabBtn.style.alignItems = 'center';
+            tabBtn.style.gap = '15px';
+            
+            if(index === 0) {
+                tabBtn.style.borderLeft = '4px solid #f1592a';
+                tabBtn.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)';
+            } else {
+                tabBtn.style.borderLeft = '4px solid transparent';
+            }
+
+            tabBtn.innerHTML = `<span style="color: #f1592a; font-size: 1.2rem;">0${index + 1}.</span> ${service.title}`;
+            tabsList.appendChild(tabBtn);
+
+            // Create Tab Content
+            const contentPanel = document.createElement('div');
+            contentPanel.classList.add('tab-panel');
+            contentPanel.style.display = index === 0 ? 'block' : 'none';
+            contentPanel.innerHTML = `
+                <div style="font-size: 4rem; margin-bottom: 2rem; display: inline-block; padding: 1.5rem; background: rgba(241, 89, 42, 0.1); border-radius: 12px; color: #f1592a;">${service.icon}</div>
+                <h3 style="font-size: 2rem; margin-bottom: 1.5rem; color: #0f2b48; font-family: 'Montserrat', sans-serif;">${service.title}</h3>
+                <p style="font-size: 1.1rem; color: #666; line-height: 1.8;">${service.desc} Choosing the right setup is the most important step of the whole business setup process. Let B Launch help you choose the right authority for your business setup in Dubai based on your business's requirements.</p>
+                <div style="position: absolute; top: 2rem; right: 3rem; font-size: 10rem; font-weight: 800; color: rgba(15, 43, 72, 0.03); line-height: 1; font-family: 'Montserrat', sans-serif; pointer-events: none;">0${index + 1}</div>
+            `;
+            tabsContent.appendChild(contentPanel);
+
+            // Click Event
+            tabBtn.addEventListener('click', () => {
+                // Reset all tabs
+                Array.from(tabsList.children).forEach(btn => {
+                    btn.style.borderLeft = '4px solid transparent';
+                    btn.style.boxShadow = 'none';
+                });
+                Array.from(tabsContent.children).forEach(panel => {
+                    panel.style.display = 'none';
+                });
+
+                // Activate clicked tab
+                tabBtn.style.borderLeft = '4px solid #f1592a';
+                tabBtn.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)';
+                contentPanel.style.display = 'block';
+
+                // GSAP Animation
+                gsap.fromTo(contentPanel, 
+                    { opacity: 0, x: -20 }, 
+                    { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }
+                );
             });
         });
     }
-}
+
+    // 4. Typewriter Effect
+    const typewriterElement = document.querySelector('.typewriter-text');
+    if (typewriterElement) {
+        const textToType = "Beyond Limits";
+        typewriterElement.textContent = '';
+        let i = 0;
+        const typeWriter = () => {
+            if (i < textToType.length) {
+                typewriterElement.textContent += textToType.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        };
+        setTimeout(typeWriter, 800);
+    }
+};
 
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-    initThreeBackground();
     initDOMAnimations();
 });

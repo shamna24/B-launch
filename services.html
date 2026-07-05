@@ -1,309 +1,289 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Services - B Launch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css" />
     <style>
-        .service-section {
-            min-height: 100vh;
+        /* Specific overrides for this page to match A&A Associate layout */
+        body {
+            background-color: #0b1a2a; /* Deep dark blue background */
+            color: white;
+        }
+
+        .navbar {
+            background-color: #0b1a2a !important; /* Match background */
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .nav-link, .logo-text {
+            color: white !important;
+        }
+
+        .nav-link::after {
+            background: #c49a45; /* Gold accent */
+        }
+
+        .services-header {
+            text-align: center;
+            padding-top: 150px;
+            margin-bottom: 3rem;
+        }
+
+        .services-header h1 {
+            color: white;
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .services-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .service-carousel-wrapper {
+            position: relative;
+            max-width: 1400px;
+            margin: 0 auto 6rem;
+            padding: 0 60px; /* Space for arrows */
+        }
+
+        .service-carousel {
             display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none; /* Firefox */
+            padding-bottom: 2rem; /* space for shadows */
+        }
+
+        .service-carousel::-webkit-scrollbar {
+            display: none; /* Safari/Chrome */
+        }
+
+        .carousel-card {
+            flex: 0 0 calc(25% - 15px); /* Show 4 items on desktop */
+            background-color: #fcf9f2; /* Off-white creamy background */
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            text-align: center;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            position: relative;
-            overflow: hidden;
-            padding: 4rem 2rem;
-            color: white;
-            scroll-snap-align: start;
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+            text-decoration: none;
         }
 
-        .service-bg {
+        .carousel-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .carousel-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            /* In a real project we'd use SVG icons, here we use emojis colored via filter/text-fill if possible, or just standard */
+            filter: sepia(1) hue-rotate(10deg) saturate(3) brightness(0.8); /* Attempting a gold tint on emoji */
+        }
+
+        .carousel-card h3 {
+            color: #0b1a2a;
+            font-size: 1.25rem;
+            margin: 0;
+            line-height: 1.4;
+            font-family: var(--font-heading);
+            font-weight: 700;
+        }
+
+        .carousel-btn {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-size: cover;
-            background-position: center;
-            z-index: -2;
-            transition: transform 0.5s ease-out;
-            /* Parallax hook */
-        }
-
-        .service-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-        }
-
-        .service-content {
+            top: 40%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #c49a45; /* Gold */
+            font-size: 2.5rem;
+            cursor: pointer;
             z-index: 10;
-            max-width: 800px;
-            background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(15px);
-            padding: 3rem;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease;
+            padding: 10px;
+            transition: color 0.3s;
         }
 
-        .service-section.active .service-content {
-            opacity: 1;
-            transform: translateY(0);
+        .carousel-btn:hover {
+            color: white;
         }
 
-        /* Backgrounds & Overlays */
-        #formation .service-bg {
-            background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80');
+        .carousel-btn.prev { left: 10px; }
+        .carousel-btn.next { right: 10px; }
+
+        /* Footer styling for dark page */
+        .site-footer {
+            background-color: #081320; /* Slightly darker than body */
+            border-top: 1px solid rgba(255,255,255,0.05);
         }
 
-        #formation .service-overlay {
-            background: linear-gradient(45deg, rgba(10, 14, 23, 0.9), rgba(0, 0, 50, 0.6));
+        @media (max-width: 1200px) {
+            .carousel-card { flex: 0 0 calc(33.333% - 14px); } /* 3 items */
         }
 
-        #pro .service-bg {
-            background-image: url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1920&q=80');
+        @media (max-width: 900px) {
+            .carousel-card { flex: 0 0 calc(50% - 10px); } /* 2 items */
         }
 
-        #pro .service-overlay {
-            background: rgba(0, 0, 0, 0.7);
-        }
-
-        #visa .service-bg {
-            background-image: url('https://images.unsplash.com/photo-1547234935-80c7142ea969?auto=format&fit=crop&w=1920&q=80');
-        }
-
-        #visa .service-overlay {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(0, 0, 0, 0.8));
-        }
-
-        #banking .service-bg {
-            background-image: url('https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1920&q=80');
-        }
-
-        #banking .service-overlay {
-            background: rgba(10, 25, 60, 0.85);
-        }
-
-        #hr .service-bg {
-            background-image: url('https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1920&q=80');
-        }
-
-        #hr .service-overlay {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(5px);
-        }
-
-        #accounting .service-bg {
-            background-image: url('https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1920&q=80');
-        }
-
-        #accounting .service-overlay {
-            background: rgba(0, 100, 255, 0.2);
-        }
-
-        #events .service-bg {
-            background-image: url('https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1920&q=80');
-        }
-
-        #events .service-overlay {
-            background: linear-gradient(to top, #000, transparent);
+        @media (max-width: 600px) {
+            .carousel-card { flex: 0 0 100%; } /* 1 item */
+            .service-carousel-wrapper { padding: 0 40px; }
         }
     </style>
 </head>
-
 <body>
-
     <!-- Navbar -->
     <nav class="navbar">
-        <div class="nav-container">
-            <a href="/" class="logo">B <span class="highlight">Launch</span></a>
-            <div class="nav-links">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/business-setup.html" class="nav-link">Business Setup</a>
-                <a href="/services.html" class="nav-link active">Services</a>
-                <a href="/resources.html" class="nav-link">Resources</a>
-                <a href="/contact.html" class="nav-link">Contact</a>
-            </div>
-            <div class="nav-cta">
-                <a href="/contact.html" class="btn btn-outline">Start Your Business</a>
-            </div>
-            <div class="mobile-menu-toggle"><span></span><span></span><span></span></div>
+      <div class="nav-container">
+        <a href="/" class="logo">
+          <span class="logo-icon">B</span>
+          <span class="logo-text">Launch</span>
+        </a>
+        <div class="nav-links">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/business-setup.html" class="nav-link">Business Setup</a>
+          <a href="/services.html" class="nav-link active">Services</a>
+          <a href="/resources.html" class="nav-link">Resources</a>
+          <a href="/contact.html" class="nav-link">Contact</a>
         </div>
+        <div class="nav-cta">
+          <a href="/contact.html" class="btn btn-primary-nav" style="background-color: #c49a45; border: none;">START YOUR BUSINESS</a>
+        </div>
+        <div class="mobile-menu-toggle"><span></span><span></span><span></span></div>
+      </div>
     </nav>
 
-    <div id="smooth-wrapper">
-        <div id="smooth-content">
+    <div class="container" style="max-width: 100%;">
+        <div class="services-header">
+            <h1>Our Business Setup Services in UAE</h1>
+            <p>We provide customized business solutions for streamlined setup, compliance and growth</p>
+        </div>
 
-            <!-- 1. Formation -->
-            <section id="formation" class="service-section">
-                <div class="service-bg"></div>
-                <div class="service-overlay"></div>
-                <div class="service-content">
-                    <h2><span class="highlight">01</span> Business Formation</h2>
-                    <p>Blueprint your success with our comprehensive structuring services.</p>
-                    <ul>
-                        <li>LLC & Sole Establishment</li>
-                        <li>Structure Design</li>
-                        <li>Documentation Handling</li>
-                    </ul>
-                    <br>
-                    <a href="/contact.html" class="btn btn-primary">Learn More</a>
-                </div>
-            </section>
+        <div class="service-carousel-wrapper">
+            <button class="carousel-btn prev" id="prevBtn">&#10094;</button>
+            
+            <div class="service-carousel" id="carousel">
+                <!-- Card 1 -->
+                <a href="/contact.html" class="carousel-card">
+                    <div class="carousel-icon">🏢</div>
+                    <h3>Business<br>Formation</h3>
+                </a>
+                
+                <!-- Card 2 -->
+                <a href="/contact.html" class="carousel-card">
+                    <div class="carousel-icon">📝</div>
+                    <h3>PRO<br>Services</h3>
+                </a>
+                
+                <!-- Card 3 -->
+                <a href="/contact.html" class="carousel-card">
+                    <div class="carousel-icon">🛂</div>
+                    <h3>Golden<br>Visa</h3>
+                </a>
+                
+                <!-- Card 4 -->
+                <a href="/contact.html" class="carousel-card">
+                    <div class="carousel-icon">🏦</div>
+                    <h3>Corporate<br>Banking</h3>
+                </a>
+                
+                <!-- Card 5 -->
+                <a href="/contact.html" class="carousel-card">
+                    <div class="carousel-icon">👥</div>
+                    <h3>HR<br>Consultancy</h3>
+                </a>
+                
+                <!-- Card 6 -->
+                <a href="/contact.html" class="carousel-card">
+                    <div class="carousel-icon">📊</div>
+                    <h3>Accounting<br>& Tax</h3>
+                </a>
+                
+                <!-- Card 7 -->
+                <a href="/contact.html" class="carousel-card">
+                    <div class="carousel-icon">🎉</div>
+                    <h3>Corporate<br>Events</h3>
+                </a>
+            </div>
 
-            <!-- 2. PRO Services -->
-            <section id="pro" class="service-section">
-                <div class="service-bg"></div>
-                <div class="service-overlay"></div>
-                <div class="service-content">
-                    <h2><span class="highlight">02</span> PRO Services</h2>
-                    <p>Government liaison services to handle all your paperwork.</p>
-                    <ul>
-                        <li>Document Clearance</li>
-                        <li>License Renewals</li>
-                        <li>Approvals</li>
-                    </ul>
-                    <br>
-                    <a href="/contact.html" class="btn btn-primary">Learn More</a>
-                </div>
-            </section>
-
-            <!-- 3. Golden Visa -->
-            <section id="visa" class="service-section">
-                <div class="service-bg"></div>
-                <div class="service-overlay"></div>
-                <div class="service-content">
-                    <h2><span class="highlight">03</span> Golden Visa</h2>
-                    <p>Secure your long-term residency with our premium visa services.</p>
-                    <ul>
-                        <li>10-Year Residency</li>
-                        <li>Investor Visas</li>
-                        <li>Family Sponsorship</li>
-                    </ul>
-                    <br>
-                    <a href="/contact.html" class="btn btn-primary">Learn More</a>
-                </div>
-            </section>
-
-            <!-- 4. Corporate Banking -->
-            <section id="banking" class="service-section">
-                <div class="service-bg"></div>
-                <div class="service-overlay"></div>
-                <div class="service-content">
-                    <h2><span class="highlight">04</span> Corporate Banking</h2>
-                    <p>Open bank accounts swiftly with our top-tier banking partners.</p>
-                    <ul>
-                        <li>Account Opening</li>
-                        <li>Financial Advisory</li>
-                        <li>Currency Services</li>
-                    </ul>
-                    <br>
-                    <a href="/contact.html" class="btn btn-primary">Learn More</a>
-                </div>
-            </section>
-
-            <!-- 5. HR -->
-            <section id="hr" class="service-section">
-                <div class="service-bg"></div>
-                <div class="service-overlay"></div>
-                <div class="service-content">
-                    <h2><span class="highlight">05</span> HR Consultancy</h2>
-                    <p>Build your dream team with our expert recruitment and HR strategies.</p>
-                    <ul>
-                        <li>Recruitment</li>
-                        <li>Payroll Management</li>
-                        <li>Labor Law Compliance</li>
-                    </ul>
-                    <br>
-                    <a href="/contact.html" class="btn btn-primary">Learn More</a>
-                </div>
-            </section>
-
-            <!-- 6. Accounting -->
-            <section id="accounting" class="service-section">
-                <div class="service-bg"></div>
-                <div class="service-overlay"></div>
-                <div class="service-content">
-                    <h2><span class="highlight">06</span> Accounting & Tax</h2>
-                    <p>Stay compliant and financially healthy with our consultation.</p>
-                    <ul>
-                        <li>Bookkeeping</li>
-                        <li>VAT Registration</li>
-                        <li>Financial Audit</li>
-                    </ul>
-                    <br>
-                    <a href="/contact.html" class="btn btn-primary">Learn More</a>
-                </div>
-            </section>
-
-            <!-- 7. Event & Gifting -->
-            <section id="events" class="service-section">
-                <div class="service-bg"></div>
-                <div class="service-overlay"></div>
-                <div class="service-content">
-                    <h2><span class="highlight">07</span> Corporate Events</h2>
-                    <p>Memorable events and premium gifting for your brand.</p>
-                    <ul>
-                        <li>Event Planning</li>
-                        <li>Corporate Gifts</li>
-                        <li>Branding</li>
-                    </ul>
-                    <br>
-                    <a href="/contact.html" class="btn btn-primary">Learn More</a>
-                </div>
-            </section>
-
-            <!-- Footer -->
-            <footer class="site-footer">
-                <div class="container">
-                    <div class="footer-content">
-                        <div class="footer-brand">
-                            <h3>B Launch</h3>
-                        </div>
-                        <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a></div>
-                    </div>
-                    <div class="footer-bottom">
-                        <p>&copy; 2026 B Launch.</p>
-                    </div>
-                </div>
-            </footer>
+            <button class="carousel-btn next" id="nextBtn">&#10095;</button>
         </div>
     </div>
 
-    <!-- Observer for fade-in animations -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const sections = document.querySelectorAll('.service-section');
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                    }
-                });
-            }, { threshold: 0.3 });
-            sections.forEach(s => observer.observe(s));
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="/" class="logo logo-footer">
+              <span class="logo-icon" style="background-color: #c49a45;">B</span>
+              <span class="logo-text">Launch</span>
+            </a>
+            <p>Launch Your Business Beyond Limits. Your gateway to seamless company formation.</p>
+          </div>
+          <div class="footer-links">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/business-setup.html">Business Setup</a></li>
+              <li><a href="/services.html">Services</a></li>
+            </ul>
+          </div>
+          <div class="footer-links">
+            <h4>Support</h4>
+            <ul>
+              <li><a href="/contact.html">Contact Us</a></li>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 B Launch. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
 
-            // Simple parallax on scroll
-            window.addEventListener('scroll', () => {
-                sections.forEach(section => {
-                    const rect = section.getBoundingClientRect();
-                    const bg = section.querySelector('.service-bg');
-                    if (rect.top < window.innerHeight && rect.bottom > 0) {
-                        const speed = 0.3;
-                        bg.style.transform = `translateY(${rect.top * speed}px)`;
-                    }
-                });
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/971501234567" class="whatsapp-float" target="_blank">
+       <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" width="35" height="35" style="filter: brightness(0) invert(1);" />
+    </a>
+
+    <script type="module" src="/main.js"></script>
+    <script>
+        // Simple Carousel Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const carousel = document.getElementById('carousel');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // Calculate scroll amount based on card width + gap
+            const getScrollAmount = () => {
+                const card = carousel.querySelector('.carousel-card');
+                return card.offsetWidth + 20; // 20 is the gap
+            };
+
+            prevBtn.addEventListener('click', () => {
+                carousel.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                carousel.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
             });
         });
     </script>
 </body>
-
 </html>
